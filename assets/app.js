@@ -472,7 +472,10 @@
           el("h3", { text: r.title }),
           el("p", { class: "small muted", text: r.text })
         ]);
-      }))
+      })),
+      el("div", { class: "cta", style: "margin-top:20px" }, [
+        el("a", { class: "btn", href: "https://www.amazon.com/dp/0758665350", target: "_blank", rel: "noopener", text: "Buy Luther's Large Catechism" })
+      ])
     ]);
 
     var pillars = el("section", null, [
