@@ -438,6 +438,19 @@
       ])
     ]);
 
+    var WHY_REFS = ["Matthew 4:1–2", "Mark 1:35", "Mark 6:31", "Luke 5:16", "Luke 6:12"];
+    var why = el("section", { class: "why" }, [
+      el("div", { class: "section-head" }, [
+        el("h2", { text: "Why an intentional wilderness?" })
+      ]),
+      el("div", { class: "why-body" }, [
+        el("p", { text: "Jesus made time to withdraw, to pray and to recharge. Often that meant going out into the wilderness." }),
+        el("p", { class: "why-refs" }, WHY_REFS.map(function (r) { return el("span", { class: "ref-chip", text: r }); })),
+        el("p", { text: "During these 70 days we want to imitate our Savior. Removing certain distractions and adding disciplines is about becoming more aware of how God's Word and His Spirit are already active in our lives." }),
+        el("p", { class: "why-close", text: "Stepping into the wilderness is about seeing Jesus at work." })
+      ])
+    ]);
+
     var how = el("section", null, [
       el("div", { class: "section-head" }, [
         el("h2", { text: "How it works" }),
@@ -473,7 +486,7 @@
       ])
     ]);
 
-    root.replaceChildren(hero, how, pillars, go);
+    root.replaceChildren(hero, why, how, pillars, go);
   }
 
   function renderAfter(root) {
