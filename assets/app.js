@@ -475,7 +475,7 @@
         ]);
       })),
       el("div", { class: "cta", style: "margin-top:20px" }, [
-        el("a", { class: "btn", href: "https://www.amazon.com/dp/0758682344", target: "_blank", rel: "noopener", text: "Buy Luther's Large Catechism" })
+        el("a", { class: "btn", href: "https://www.amazon.com/dp/0758665350", target: "_blank", rel: "noopener", text: "Buy Luther's Large Catechism" })
       ])
     ]);
 
