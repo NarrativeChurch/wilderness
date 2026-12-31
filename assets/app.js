@@ -447,7 +447,7 @@
         el("p", { text: "Jesus made time to withdraw, to pray and to recharge. Often that meant going out into the wilderness." }),
         el("p", { class: "why-refs" }, WHY_REFS.map(function (r) { return el("span", { class: "ref-chip", text: r }); })),
         el("p", { text: "During these 70 days we want to imitate our Savior. Removing certain distractions and adding disciplines is about becoming more aware of how God's Word and His Spirit are already active in our lives." }),
-        el("p", { class: "why-close", text: "Stepping into the wilderness is about seeing Jesus at work." })
+        el("p", { class: "why-close", text: "Stepping into the wilderness is about seeing how Jesus is already working in our lives." })
       ])
     ]);
 
