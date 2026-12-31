@@ -464,7 +464,8 @@
     var how = el("section", null, [
       el("div", { class: "section-head" }, [
         el("h2", { text: "How it works" }),
-        el("p", { class: "muted", text: "Each day has the same simple rhythm. The Today page walks you through it, step by step." })
+        el("p", { class: "muted", text: "Each day has the same simple rhythm. The Today page walks you through it, step by step." }),
+        el("p", { class: "muted", text: "All readings from Scripture and the Catechisms are listed here, but we ask that you use your physical Bible and purchase a copy of Luther's Large and Small Catechisms. Also, have a journal ready for your prayer times to keep track of prayer and the daily questions." })
       ]),
       el("ol", { class: "rhythm" }, RHYTHM.map(function (r) {
         return el("li", { class: "card" }, [
@@ -474,7 +475,7 @@
         ]);
       })),
       el("div", { class: "cta", style: "margin-top:20px" }, [
-        el("a", { class: "btn", href: "https://www.amazon.com/dp/0758665350", target: "_blank", rel: "noopener", text: "Buy Luther's Large Catechism" })
+        el("a", { class: "btn", href: "https://www.amazon.com/dp/0758682344", target: "_blank", rel: "noopener", text: "Buy Luther's Large Catechism" })
       ])
     ]);
 
