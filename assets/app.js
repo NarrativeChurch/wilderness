@@ -48,7 +48,7 @@
     tenTwoRef: "Luke 10:2 (ESV)",
     eveningShortRubric: "Kneeling or standing, say the Creed and the Lord's Prayer, then this little prayer:",
     examen: {
-      still: "Find a quiet place. Make the sign of the holy cross and say: In the name of the Father and of the Son and of the Holy Spirit. Amen. Ask the Holy Spirit to show you this day truthfully, as God sees it.",
+      still: "Find a quiet place. Make the sign of the cross and say: In the name of the Father and of the Son and of the Holy Spirit. Amen. Ask the Holy Spirit to show you this day truthfully, as God sees it.",
       thanks: "Walk back through the day from morning to now. Name two or three gifts God gave you: people, provision, work, rest, a word from Scripture. Thank Him for each one.",
       repent: "Where did you fall short today, in thought, word or deed, as husband, father, son, worker or brother? Name it plainly to God. Then hear His promise:",
       promise: "If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness.",
@@ -448,8 +448,14 @@
         el("h2", { text: "Why an intentional wilderness?" })
       ]),
       el("div", { class: "why-body" }, [
-        el("p", { text: "Jesus made time to withdraw, to pray and to recharge. Often that meant going out into the wilderness." }),
-        el("p", { class: "why-refs" }, WHY_REFS.map(function (r) { return el("span", { class: "ref-chip", text: r }); })),
+        el("p", null, ["Jesus made time to withdraw, to pray and to recharge. Often that meant going out into the wilderness ("].concat(
+          WHY_REFS.reduce(function (acc, r, i) {
+            if (i) acc.push("; ");
+            acc.push(el("a", { href: "https://www.biblegateway.com/passage/?search=" + encodeURIComponent(r.replace("–", "-")) + "&version=ESV", target: "_blank", rel: "noopener", text: r }));
+            return acc;
+          }, []),
+          [")."]
+        )),
         el("p", { text: "During these 70 days we want to imitate our Savior. Removing certain distractions and adding disciplines is about becoming more aware of how God's Word and His Spirit are already active in our lives." }),
         el("p", { class: "why-close", text: "Stepping into the wilderness is about seeing how Jesus is already working in our lives." })
       ])
