@@ -176,6 +176,46 @@
     if (on) list.push(id);
     data[dayNum] = list;
     save(data);
+    var A = window.IWAuth;
+    if (A && A.user) A.pushChecks(data);
+  }
+
+  function signedIn() { return !!(window.IWAuth && window.IWAuth.user); }
+
+  function savedNote() {
+    if (signedIn()) return ["Saved to your account, so it follows you to any device where you sign in. Only you can see it. "];
+    var A = window.IWAuth;
+    if (A && A.enabled) return ["Saved only in this browser. ", el("a", { href: "account.html", text: "Sign in" }), " to keep it on all your devices. "];
+    return ["Saved only in this browser. Nobody else can see it. "];
+  }
+
+  /* When a man signs in: the first time on this device, combine this device's ticks
+     with his account's; after that, his account is the source of truth. */
+  var SYNCED_KEY = "iw-synced-uid";
+  function syncFromAccount() {
+    var A = window.IWAuth;
+    if (!A || !A.user || !A.remoteChecks) return;
+    var uid = A.user.uid, firstTime = true;
+    try { firstTime = window.localStorage.getItem(SYNCED_KEY) !== uid; } catch (e) {}
+    var remote = A.remoteChecks, merged = {};
+    if (firstTime) {
+      var local = load();
+      Object.keys(local).concat(Object.keys(remote)).forEach(function (k) {
+        var set = {};
+        (Array.isArray(local[k]) ? local[k] : []).concat(Array.isArray(remote[k]) ? remote[k] : []).forEach(function (x) { set[x] = 1; });
+        merged[k] = Object.keys(set);
+      });
+      A.pushChecks(merged);
+      try { window.localStorage.setItem(SYNCED_KEY, uid); } catch (e) {}
+    } else {
+      merged = remote;
+    }
+    save(merged);
+  }
+
+  function clearDeviceCopy() {
+    save({});
+    try { window.localStorage.removeItem(SYNCED_KEY); } catch (e) {}
   }
 
   /* ---------- shared UI ---------- */
@@ -352,7 +392,7 @@
       ]),
       el("div", { class: "card" }, [checklist(day, refreshCount)]),
       storageNotice(),
-      el("p", { class: "small muted" }, ["Saved only in this browser. Nobody else can see it. ", el("a", { href: "checklist.html", text: "See all 70 days" }), "."])
+      el("p", { class: "small muted" }, savedNote().concat([el("a", { href: "checklist.html", text: "See all 70 days" }), "."]))
     ]);
 
     var prev = idx > 0 ? DAYS[idx - 1] : null;
@@ -592,7 +632,9 @@
       renderChecklist(root);
     });
     parts.push(el("section", null, [
-      el("p", { class: "small muted", text: "Your checklist is saved only in this browser on this device. It isn't sent anywhere and nobody else can see it. Using a different phone or browser starts a fresh checklist." }),
+      el("p", { class: "small muted" }, signedIn()
+        ? ["Your checklist is saved to your account and follows you to any device where you sign in. Only you can see it."]
+        : savedNote().concat(["Using a different phone or browser starts a fresh checklist."])),
       el("div", { style: "margin-top:12px" }, [clear])
     ]));
 
@@ -620,6 +662,137 @@
     return el("div", { class: "tracker-wrap" }, [el("table", { class: "tracker" }, [el("thead", null, [head]), body])]);
   }
 
+
+  /* ---------- Account page ---------- */
+
+  var accountView = "signin";
+  var accountEmail = "", accountName = "";
+  var accountMsg = { kind: "", text: "" };
+
+  function field(id, label, type, attrs) {
+    var input = el("input", Object.assign({ id: id, name: id, type: type, class: "input" }, attrs || {}));
+    return el("div", { class: "field" }, [el("label", { for: id, text: label }), input]);
+  }
+
+  function message() {
+    if (!accountMsg.text) return null;
+    return el("p", { class: "msg msg-" + accountMsg.kind, role: accountMsg.kind === "error" ? "alert" : "status", text: accountMsg.text });
+  }
+
+  function busy(form, on) {
+    Array.prototype.forEach.call(form.querySelectorAll("button, input"), function (x) { x.disabled = on; });
+  }
+
+  function renderAccount(root) {
+    var A = window.IWAuth;
+    var parts = [];
+
+    if (!A || !A.ready) {
+      root.replaceChildren(el("p", { class: "muted", text: "Loading…" }));
+      return;
+    }
+    if (!A.enabled) {
+      root.replaceChildren(el("div", { class: "card narrow" }, [
+        el("h2", { text: "Sign-in isn't available" }),
+        el("p", { class: "muted", text: (A.error ? A.error + " " : "") + "Your checklist still works and is saved on this device." })
+      ]));
+      return;
+    }
+
+    if (A.user) {
+      var nameForm = el("form", { class: "form" }, [
+        field("name", "Your name", "text", { autocomplete: "name", value: A.displayName || "" }),
+        el("button", { class: "btn btn-primary", type: "submit", text: "Save name" })
+      ]);
+      nameForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        busy(nameForm, true);
+        A.saveName(nameForm.querySelector("#name").value)
+          .then(function () { accountMsg = { kind: "ok", text: "Saved." }; })
+          .catch(function (err) { accountMsg = { kind: "error", text: A.friendly(err) }; })
+          .then(function () { renderAccount(root); });
+      });
+      var out = el("button", { class: "btn", type: "button", text: "Sign out" });
+      out.addEventListener("click", function () { accountMsg = { kind: "", text: "" }; A.signOut(); });
+      parts.push(el("div", { class: "card narrow" }, [
+        el("p", { class: "eyebrow", text: "Signed in" }),
+        el("h2", { text: A.displayName ? "Welcome, " + A.displayName.split(" ")[0] : "Welcome" }),
+        el("p", { class: "muted", text: A.user.email }),
+        message(),
+        nameForm,
+        el("p", { class: "small muted", text: "Your checklist is saved to your account and follows you to any device where you sign in. Only you can see it. Signing out clears it from this device; it stays safe in your account." }),
+        el("div", { class: "day-nav" }, [el("a", { class: "btn btn-primary", href: "today.html", text: "Today's Disciplines" }), out])
+      ]));
+      if (A.error) parts.push(el("p", { class: "notice", text: A.error }));
+      root.replaceChildren.apply(root, parts);
+      return;
+    }
+
+    function switchTo(view) { return function (e) { e.preventDefault(); accountView = view; accountMsg = { kind: "", text: "" }; renderAccount(root); }; }
+
+    var form, heading, intro, links = [];
+    if (accountView === "signup") {
+      heading = "Create your account";
+      intro = "Use any email address. No Google account needed.";
+      form = el("form", { class: "form" }, [
+        field("name", "Your name", "text", { autocomplete: "name", required: true, value: accountName }),
+        field("email", "Email", "email", { autocomplete: "email", required: true, inputmode: "email", value: accountEmail }),
+        field("password", "Password (at least 6 characters)", "password", { autocomplete: "new-password", required: true, minlength: "6" }),
+        el("button", { class: "btn btn-primary", type: "submit", text: "Create account" })
+      ]);
+      form.addEventListener("submit", function (e) {
+        e.preventDefault(); accountName = form.querySelector("#name").value; accountEmail = form.querySelector("#email").value; busy(form, true);
+        A.signUp(form.querySelector("#name").value, form.querySelector("#email").value, form.querySelector("#password").value)
+          .catch(function (err) { accountMsg = { kind: "error", text: A.friendly(err) }; busy(form, false); renderAccount(root); });
+      });
+      var l1 = el("a", { href: "#", text: "Sign in" }); l1.addEventListener("click", switchTo("signin"));
+      links.push(el("p", { class: "small" }, ["Already have an account? ", l1]));
+    } else if (accountView === "reset") {
+      heading = "Reset your password";
+      intro = "Enter your email and we'll send you a link to choose a new password.";
+      form = el("form", { class: "form" }, [
+        field("email", "Email", "email", { autocomplete: "email", required: true, inputmode: "email", value: accountEmail }),
+        el("button", { class: "btn btn-primary", type: "submit", text: "Send reset link" })
+      ]);
+      form.addEventListener("submit", function (e) {
+        e.preventDefault(); accountEmail = form.querySelector("#email").value; busy(form, true);
+        A.resetPassword(form.querySelector("#email").value)
+          .then(function () { accountMsg = { kind: "ok", text: "If there's an account for that email, a reset link is on its way. Check your inbox and spam folder." }; })
+          .catch(function (err) { accountMsg = { kind: "error", text: A.friendly(err) }; })
+          .then(function () { renderAccount(root); });
+      });
+      var l2 = el("a", { href: "#", text: "Back to sign in" }); l2.addEventListener("click", switchTo("signin"));
+      links.push(el("p", { class: "small" }, [l2]));
+    } else {
+      heading = "Sign in";
+      intro = "Sign in to keep your checklist on every device.";
+      form = el("form", { class: "form" }, [
+        field("email", "Email", "email", { autocomplete: "email", required: true, inputmode: "email", value: accountEmail }),
+        field("password", "Password", "password", { autocomplete: "current-password", required: true }),
+        el("button", { class: "btn btn-primary", type: "submit", text: "Sign in" })
+      ]);
+      form.addEventListener("submit", function (e) {
+        e.preventDefault(); accountEmail = form.querySelector("#email").value; busy(form, true);
+        A.signIn(form.querySelector("#email").value, form.querySelector("#password").value)
+          .catch(function (err) { accountMsg = { kind: "error", text: A.friendly(err) }; busy(form, false); renderAccount(root); });
+      });
+      var l3 = el("a", { href: "#", text: "Forgot your password?" }); l3.addEventListener("click", switchTo("reset"));
+      var l4 = el("a", { href: "#", text: "Create an account" }); l4.addEventListener("click", switchTo("signup"));
+      links.push(el("p", { class: "small" }, [l3]));
+      links.push(el("p", { class: "small" }, ["New here? ", l4]));
+    }
+
+    setTimeout(function () {
+      if (accountMsg.kind === "error") { var pw = root.querySelector("#password") || root.querySelector("#email"); if (pw) pw.focus(); }
+    }, 0);
+    root.replaceChildren(el("div", { class: "card narrow" }, [
+      el("h2", { text: heading }),
+      el("p", { class: "muted", text: intro }),
+      message(),
+      form
+    ].concat(links)));
+  }
+
   /* ---------- footer group details ---------- */
 
   function renderFooterContact() {
@@ -634,16 +807,47 @@
 
   /* ---------- boot ---------- */
 
-  document.addEventListener("DOMContentLoaded", function () {
+  function renderPage() {
     var root = document.getElementById("app");
     var page = document.body.getAttribute("data-page");
-    if (root && DAYS.length) {
-      if (page === "home") renderHome(root);
-      else if (page === "today") renderToday(root);
-      else if (page === "calendar") renderCalendar(root);
-      else if (page === "disciplines") renderDisciplines(root);
-      else if (page === "checklist") renderChecklist(root);
+    if (!root) return;
+    if (page === "account") return renderAccount(root);
+    if (!DAYS.length) return;
+    if (page === "home") renderHome(root);
+    else if (page === "today") renderToday(root);
+    else if (page === "calendar") renderCalendar(root);
+    else if (page === "disciplines") renderDisciplines(root);
+    else if (page === "checklist") renderChecklist(root);
+  }
+
+  function renderAccountLink() {
+    var a = document.getElementById("account-link");
+    if (!a) return;
+    var A = window.IWAuth;
+    if (A && A.user) {
+      var first = (A.displayName || A.user.email || "Account").split(/[\s@]/)[0];
+      a.textContent = first;
+      a.title = "Your account";
+    } else {
+      a.textContent = "Sign in";
     }
+  }
+
+  var lastUid = null;
+  document.addEventListener("DOMContentLoaded", function () {
+    renderPage();
     renderFooterContact();
+    renderAccountLink();
+    if (window.IWAuth) {
+      window.IWAuth.onChange(function () {
+        var A = window.IWAuth;
+        var uid = A.user ? A.user.uid : null;
+        if (uid && uid !== lastUid) syncFromAccount();
+        if (!uid && lastUid) clearDeviceCopy();
+        lastUid = uid;
+        renderAccountLink();
+        renderPage();
+      });
+    }
   });
 })();

@@ -288,3 +288,17 @@ section + section { margin-top: var(--space-10); }
 
 .office-midday .section-head { margin-bottom: var(--space-2); }
 .office-midday .prayer { margin-top: 0; }
+
+/* Account */
+.form { display: grid; gap: var(--space-4); margin-top: var(--space-4); max-width: 420px; }
+.field { display: grid; gap: var(--space-1); }
+.field label { font-size: 14px; font-weight: 600; }
+.input { font: inherit; font-size: 16px; min-height: 48px; padding: 0 var(--space-3); border: 1px solid var(--ink-muted); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); }
+.input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.form .btn { justify-self: start; }
+.msg { border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); font-size: 15px; line-height: 22px; }
+.msg-error { background: var(--surface-sunken); color: var(--season-holy-week); font-weight: 600; }
+.msg-ok { background: var(--surface-sunken); color: var(--sage); font-weight: 600; }
+.card.narrow { max-width: 560px; }
+button:disabled, input:disabled { opacity: 0.6; }
+.nav .account-link { border: 1px solid rgba(247, 243, 236, 0.35); }

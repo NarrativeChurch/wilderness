@@ -10,13 +10,28 @@ The participant website for **Intentional Wilderness**, a 70-day journey for the
 - **Today** (`today.html`): the day's morning section (Luther's Morning Prayer, Scripture, Large Catechism, prayer), evening section (examen with three questions, then Luther's Evening Prayer) and checklist. Before January 18 it shows Day 1 as a preview, and after Easter a closing page. Add `?day=24` to the address to see any day.
 - **Calendar** (`calendar.html`): all 70 days by week.
 - **Disciplines** (`disciplines.html`): the four pillars (Prayer, Discipline, Fraternity, Service) and the Sunday meeting guide.
-- **My checklist** (`checklist.html`): each man's private record. It's saved only in his own browser and never sent anywhere.
+- **My checklist** (`checklist.html`): each man's private record. Signed out, it's saved only in his browser. Signed in, it syncs to his account across devices.
+- **Account** (`account.html`): sign in, create an account, reset a password, set a display name, sign out.
 
 ## Turn on GitHub Pages
 
 1. In this repository, go to **Settings → Pages**.
 2. Under **Build and deployment**, set **Source** to *Deploy from a branch*, choose the **main** branch and the **/ (root)** folder, and save.
 3. After a minute or two the site is live at `https://<account>.github.io/<repository>/`.
+
+## Sign-in (Firebase)
+
+Men sign in with any email and a password; no Google account is needed. Signing in syncs a man's checklist across his devices and saves his display name. Each man can read and write only his own record, `users/{uid}` in Firestore.
+
+The Firebase settings live in `assets/firebase-config.js`. Set it to `null` to turn sign-in off; the site then works as before, with the checklist saved on each device.
+
+One-time setup in the [Firebase console](https://console.firebase.google.com/) for project `wilderness-b8f5b`:
+
+1. **Authentication → Sign-in method:** enable **Email/Password**.
+2. **Authentication → Settings → Authorized domains:** add `narrativechurch.github.io`.
+3. **Firestore Database:** create a database (production mode, a US location).
+4. **Firestore Database → Rules:** paste the contents of `firestore.rules` and publish.
+5. Optional: **Authentication → Templates** to put Narrative Church's name on the password-reset email.
 
 ## Editing
 
