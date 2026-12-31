@@ -888,7 +888,7 @@ window.IW_DISCIPLINES = [
 },
 {
 "pillar": "Prayer",
-"name": "Divine Service",
+"name": "Worship",
 "what": "Be in church every Sunday and receive the Lord's Supper whenever it is offered.",
 "when": "Every Sunday & Holy Week",
 "why": "God serves you with His Word and Sacrament before you serve anyone."
@@ -954,7 +954,7 @@ window.IW_DISCIPLINES = [
 "name": "Music",
 "what": "God honoring Music",
 "when": "All 70 days",
-"why": "Learn a hymn or two by heart along the way."
+"why": "Learn worship music and hymns along the way."
 },
 {
 "pillar": "Discipline",
@@ -987,7 +987,7 @@ window.IW_DISCIPLINES = [
 {
 "pillar": "Service",
 "name": "Service at home",
-"what": "One concrete act for your wife, children or parents each day, without being asked.",
+"what": "One concrete act for your wife, children, parents, or neighbors each day, without being asked.",
 "when": "Daily",
 "why": "Your first neighbors are the ones God put in your house."
 },
