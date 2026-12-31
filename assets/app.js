@@ -312,16 +312,20 @@
     ]);
   }
 
-  function eveningSection() {
+  function eveningSection(day) {
     var x = DEVOTION.examen;
     return el("section", { class: "office", id: "evening" }, [
       el("div", { class: "section-head" }, [
         el("p", { class: "eyebrow", text: "Evening" }),
         el("h2", { text: "End the day" }),
-        el("p", { class: "muted small", text: "An examen of the day, then Luther's Evening Prayer. About 15 minutes." })
+        el("p", { class: "muted small", text: "A Psalm and an examen of the day, then Luther's Evening Prayer. About 15 minutes." })
       ]),
       el("ol", { class: "steps" }, [
         step("Be still before God", [el("p", { text: x.still })]),
+        day.psalm ? step("Pray the Psalm", [
+          el("p", { class: "reading", text: day.psalm }),
+          el("p", { class: "small muted", text: "Pray it slowly, aloud if you can. Let God's own words lead you into the rest of the evening." })
+        ]) : null,
         step("Give thanks", [el("p", { text: x.thanks })]),
         step("Review the day", [
           el("ol", { class: "questions" }, DEVOTION.eveningQuestions.map(function (t) { return el("li", { text: t }); }))
@@ -380,7 +384,7 @@
     var review = /^Review/.test(day.reading);
     var morning = morningSection(day, review);
     var midday = middaySection();
-    var evening = eveningSection();
+    var evening = eveningSection(day);
 
     var countHolder = el("div");
     function refreshCount() { countHolder.replaceChildren(countLine(day)); }
@@ -409,7 +413,7 @@
   var RHYTHM = [
     { when: "Every morning", title: "Begin the day", text: "Luther's Morning Prayer, the day's Scripture, a reading from Luther's Large Catechism, and prayer for your brothers, your household and your work." },
     { when: "Through the day", title: "Keep the disciplines", text: "The 10:02 prayer from Luke 10:2. Fasting on Wednesdays and Fridays, cold showers, sleep, exercise and simple abstentions. Serve someone at home and at work." },
-    { when: "Every evening", title: "End the day", text: "An examen: be still, give thanks, ask three questions, confess and receive forgiveness, look to tomorrow. Then Luther's Evening Prayer." },
+    { when: "Every evening", title: "End the day", text: "Be still, pray the day's Psalm, give thanks, ask three questions, confess and receive forgiveness, look to tomorrow. Then Luther's Evening Prayer." },
     { when: "Every Sunday", title: "Gather", text: "The Divine Service, then about an hour with your brothers: the week's catechism reading, honest check-in, consolation and prayer." }
   ];
 
